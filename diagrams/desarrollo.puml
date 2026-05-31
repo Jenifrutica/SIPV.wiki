@@ -1,0 +1,84 @@
+@startuml desarrollo
+title Vista de Desarrollo - Arquitectura por Capas - SIPV
+skinparam dpi 150
+skinparam shadowing false
+skinparam linetype ortho
+skinparam classAttributeIconSize 0
+hide circle
+skinparam class {
+  BackgroundColor #FDF6E3
+  BorderColor #586E75
+  ArrowColor #586E75
+}
+
+class "Capa CONTROLLER" as CTRL <<RestController>> {
+  ObraController
+  RecepcionController
+  EjemplarController
+  VentaController
+  DevolucionController
+  ClienteController
+}
+
+class "Capa DTO  (Request y Response)" as DTO {
+  ObraRequest, ObraResponse
+  RecepcionRequest, RecepcionResponse
+  EjemplarResponse
+  DisponibilidadResponse
+  VentaRequest
+  ReciboResponse
+  DevolucionRequest, DevolucionResponse
+  ClienteRequest, ClienteResponse
+}
+
+class "Capa SERVICE  (interface y Impl)" as SVC <<Service>> {
+  ObraService  y  ObraServiceImpl
+  RecepcionService  y  RecepcionServiceImpl
+  InventarioService  y  InventarioServiceImpl
+  VentaService  y  VentaServiceImpl
+  DevolucionService  y  DevolucionServiceImpl
+  ClienteService  y  ClienteServiceImpl
+}
+
+class "Capa REPOSITORY  (extends MongoRepository)" as REPO <<Repository>> {
+  ObraRepository
+  EjemplarRepository   findBySku, countByObraIdAndEstado
+  RecepcionRepository
+  ReciboRepository
+  DevolucionRepository
+  ClienteRepository
+  UsuarioRepository
+}
+
+class "Capa MODEL  (dominio)" as MODEL <<Document>> {
+  Obra
+  Ejemplar   con maquina de estados
+  Recepcion
+  Recibo  y  LineaRecibo
+  Devolucion
+  Cliente
+  Usuario abstracta con Administrador y Empleado
+  enums EstadoEjemplar, Condicion, Demografia
+  enums Rol, Canal, ResultadoDevolucion
+}
+
+class "MongoDB Atlas" as DB <<database>>
+
+CTRL --> SVC : invoca
+CTRL ..> DTO : recibe y responde
+SVC ..> DTO : mapea
+SVC --> REPO : usa
+SVC ..> MODEL : opera entidades
+REPO --> MODEL : persiste
+REPO --> DB : Spring Data MongoDB
+
+note right of CTRL
+  Flujo de una peticion:
+  Controller -> Service (interface)
+  -> ServiceImpl -> Repository -> MongoDB.
+  Las respuestas vuelven mapeadas a DTO.
+  Detalle de atributos, metodos y
+  relaciones: ver Diagrama de Clases.
+end note
+
+@enduml

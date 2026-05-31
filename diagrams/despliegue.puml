@@ -1,0 +1,94 @@
+@startuml despliegue
+title Vista de Despliegue (Produccion propuesta) - SIPV
+skinparam dpi 140
+skinparam shadowing false
+skinparam linetype ortho
+skinparam node {
+  BackgroundColor #FDF6E3
+  BorderColor #586E75
+}
+skinparam database {
+  BackgroundColor #EAF6EA
+  BorderColor #586E75
+}
+
+' ===================== CLIENTE =====================
+node "PC / Terminal POS Tienda" <<device>> as CLIENTPC {
+  node "Navegador Web" <<execution environment>> as BROWSER {
+    artifact "Cliente Web (SPA)\nHTML5 / JS / CSS" <<artifact>> as SPA
+  }
+}
+
+actor "Empleado /\nAdministrador" as USER
+actor "Cliente\nOnline" as ONLINE
+
+cloud "Internet" as NET
+
+' ===================== BORDE / PROXY =====================
+node "Reverse Proxy / Load Balancer" <<device>> as PROXY {
+  artifact "Nginx\n(TLS termination)" <<artifact>> as NGINX
+}
+
+' ===================== SERVIDOR DE APLICACIONES =====================
+node "Servidor de Aplicaciones (Docker Host - Linux)" <<device>> as APPSERVER {
+  node "Contenedor Docker" <<execution environment>> as DOCKER {
+    node "JVM 17 + Tomcat embebido (Spring Boot)" <<execution environment>> as JVM {
+      artifact "sipv-1.0.0.jar" <<artifact>> as JAR {
+        component "Capa Web (API REST)" as C_API
+        component "Gestion de Catalogo" as C_CAT
+        component "Recepcion (Bodega)" as C_REC
+        component "Inventario y Estados" as C_INV
+        component "Punto de Venta" as C_POS
+        component "Devoluciones" as C_DEV
+        component "Gestion de Clientes" as C_CLI
+        component "Seguridad y Roles" as C_SEC
+        component "Capa de Persistencia\n(Spring Data MongoDB)" as C_PERS
+      }
+    }
+  }
+}
+
+' ===================== BASE DE DATOS (DBaaS) =====================
+cloud "MongoDB Atlas (DBaaS)" as ATLAS {
+  node "Nodo Primary" <<device>> as PRIMARY {
+    database "sipv\n(obras, ejemplares,\nrecepciones, recibos,\ndevoluciones, clientes,\nusuarios)" as DBP
+  }
+  node "Nodo Secondary" <<device>> as SEC1 {
+    database "replica" as DBS1
+  }
+  node "Nodo Secondary" <<device>> as SEC2 {
+    database "replica" as DBS2
+  }
+  PRIMARY -down-> SEC1 : <<replication>>
+  PRIMARY -down-> SEC2 : <<replication>>
+}
+
+' ===================== CI/CD =====================
+node "CI/CD" <<device>> as CICD {
+  artifact "GitHub Actions\n(build + deploy)" <<artifact>> as PIPE
+}
+
+' ===================== CONEXIONES =====================
+USER --> SPA
+ONLINE --> SPA
+SPA --> NET
+NET --> NGINX : <<HTTPS>>\nTCP/443
+NGINX --> C_API : <<HTTP>>\nTCP/8080
+C_PERS --> PRIMARY : <<TLS - Mongo Wire>>\nTCP/27017
+PIPE ..> APPSERVER : <<deploy>>\nimagen Docker
+
+note right of JAR
+  Todos los componentes de la
+  Vista Funcional se empaquetan
+  en un unico fat-jar (Spring Boot)
+  desplegado dentro de la JVM.
+end note
+
+note bottom of ATLAS
+  Replica Set (1 primary + 2 secondary)
+  da alta disponibilidad y failover.
+  Free tier M0 para el ejercicio;
+  M10+ recomendado en produccion.
+end note
+
+@enduml
