@@ -4,8 +4,8 @@ skinparam componentStyle uml2
 skinparam linetype ortho
 skinparam shadowing false
 skinparam dpi 150
-skinparam nodesep 25
-skinparam ranksep 90
+skinparam nodesep 22
+skinparam ranksep 55
 skinparam component {
   BackgroundColor #FDF6E3
   BorderColor #586E75
@@ -14,21 +14,23 @@ skinparam interface {
   BackgroundColor #FFFFFF
   BorderColor #586E75
 }
-left to right direction
+top to bottom direction
 
+' ===== Rango 0: Actores =====
 actor "Empleado" as EMP
 actor "Administrador" as ADM
 actor "Cliente Web" as CLI
 
+' ===== Rango 1-2: interfaz publica y API =====
 () "REST / JSON" as IRest
 [Capa Web\n(API REST)] as API
 
 EMP --( IRest
 ADM --( IRest
 CLI --( IRest
-API -- IRest
+IRest -- API
 
-' ---- Interfaces de servicio que la API consume ----
+' ===== Rango 3: interfaces de servicio (provistas por los modulos) =====
 () "ICatalogo"     as ICat
 () "IRecepcion"    as IRec
 () "IInventario"   as IInv
@@ -45,7 +47,7 @@ API --( IDev
 API --( ICliS
 API --( IAuth
 
-' ---- Modulos de negocio (cada uno provee su interfaz) ----
+' ===== Rango 4: modulos de negocio (cada uno provee su interfaz) =====
 [Gestion de Catalogo]  as CAT
 [Recepcion (Bodega)]   as REC
 [Inventario y Estados] as INV
@@ -54,29 +56,30 @@ API --( IAuth
 [Gestion de Clientes]  as CLIM
 [Seguridad y Roles]    as SEC
 
-CAT  -- ICat
-REC  -- IRec
-INV  -- IInv
-POS  -- IVen
-DEV  -- IDev
-CLIM -- ICliS
-SEC  -- IAuth
+ICat  -- CAT
+IRec  -- REC
+IInv  -- INV
+IVen  -- POS
+IDev  -- DEV
+ICliS -- CLIM
+IAuth -- SEC
 
-' ---- Persistencia (los modulos de datos la consumen) ----
+' ===== Rango 5-6: persistencia (los modulos de datos la consumen) =====
 () "IPersistencia" as IPers
 [Capa de Persistencia\n(Repositorios)] as PERS
-PERS -- IPers
+
 CAT  --( IPers
 REC  --( IPers
 INV  --( IPers
 POS  --( IPers
 DEV  --( IPers
 CLIM --( IPers
+IPers -- PERS
 
-' ---- Base de datos ----
+' ===== Rango 7-8: base de datos =====
 () "Mongo Wire" as IMongo
 database "MongoDB Atlas\n(Replica Set)" as DB
-DB -- IMongo
 PERS --( IMongo
+IMongo -- DB
 
 @enduml
