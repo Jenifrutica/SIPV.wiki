@@ -1,84 +1,527 @@
 @startuml desarrollo
-title Vista de Desarrollo - Arquitectura por Capas - SIPV
-skinparam dpi 150
-skinparam shadowing false
-skinparam linetype ortho
+title Vista de Desarrollo - Arquitectura por Capas (clases con atributos y metodos) - SIPV
 skinparam classAttributeIconSize 0
-hide circle
+skinparam linetype ortho
+skinparam dpi 130
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam nodesep 18
+skinparam ranksep 60
 skinparam class {
   BackgroundColor #FDF6E3
   BorderColor #586E75
   ArrowColor #586E75
 }
+hide empty members
+top to bottom direction
 
-class "Capa CONTROLLER" as CTRL <<RestController>> {
-  ObraController
-  RecepcionController
-  EjemplarController
-  VentaController
-  DevolucionController
-  ClienteController
+' =================================================================
+' CAPA CONTROLLER
+' =================================================================
+package "controller  <<@RestController>>" #EEF7FB {
+  class ObraController {
+    - obraService : ObraService
+    + crear(req : ObraRequest) : ObraResponse
+    + actualizar(id : String, req : ObraRequest) : ObraResponse
+    + consultar(id : String) : ObraResponse
+    + listar() : List<ObraResponse>
+    + disponibilidad(obraId : String) : DisponibilidadResponse
+  }
+  class RecepcionController {
+    - recepcionService : RecepcionService
+    + recibir(req : RecepcionRequest) : RecepcionResponse
+    + consultar(id : String) : RecepcionResponse
+    + listar() : List<RecepcionResponse>
+  }
+  class EjemplarController {
+    - inventarioService : InventarioService
+    + exhibir(sku : String) : EjemplarResponse
+    + reservar(sku : String, clienteId : String) : EjemplarResponse
+    + cancelarReserva(sku : String) : EjemplarResponse
+    + marcarDefectuoso(sku : String) : EjemplarResponse
+    + reparar(sku : String) : EjemplarResponse
+    + darDeBaja(sku : String, usuarioId : String) : EjemplarResponse
+  }
+  class VentaController {
+    - ventaService : VentaService
+    + vender(req : VentaRequest) : ReciboResponse
+    + consultar(id : String) : ReciboResponse
+    + listar() : List<ReciboResponse>
+  }
+  class DevolucionController {
+    - devolucionService : DevolucionService
+    + registrar(req : DevolucionRequest) : DevolucionResponse
+    + listar() : List<DevolucionResponse>
+  }
+  class ClienteController {
+    - clienteService : ClienteService
+    + crear(req : ClienteRequest) : ClienteResponse
+    + actualizar(id : String, req : ClienteRequest) : ClienteResponse
+    + consultar(id : String) : ClienteResponse
+    + listar() : List<ClienteResponse>
+    + eliminar(id : String) : void
+  }
 }
 
-class "Capa DTO  (Request y Response)" as DTO {
-  ObraRequest, ObraResponse
-  RecepcionRequest, RecepcionResponse
-  EjemplarResponse
-  DisponibilidadResponse
-  VentaRequest
-  ReciboResponse
-  DevolucionRequest, DevolucionResponse
-  ClienteRequest, ClienteResponse
+' =================================================================
+' CAPA DTO
+' =================================================================
+package "dto" #FBF3EE {
+  class ObraRequest {
+    + titulo : String
+    + autorMangaka : String
+    + editorial : String
+    + demografia : Demografia
+    + isbn : String
+    + precioListaNuevo : double
+    + precioListaUsado : double
+  }
+  class ObraResponse {
+    + id : String
+    + titulo : String
+    + isbn : String
+    + disponibles : long
+  }
+  class RecepcionRequest {
+    + obraId : String
+    + cantidad : int
+    + condicion : Condicion
+    + proveedor : String
+    + referenciaCaja : String
+    + usuarioId : String
+  }
+  class RecepcionResponse {
+    + id : String
+    + obraId : String
+    + cantidad : int
+    + skusGenerados : List<String>
+  }
+  class EjemplarResponse {
+    + sku : String
+    + obraId : String
+    + estado : EstadoEjemplar
+    + condicion : Condicion
+  }
+  class DisponibilidadResponse {
+    + obraId : String
+    + disponibles : long
+  }
+  class VentaRequest {
+    + clienteId : String
+    + usuarioId : String
+    + skus : List<String>
+  }
+  class ReciboResponse {
+    + id : String
+    + fecha : LocalDateTime
+    + total : double
+    + lineas : List<LineaRecibo>
+  }
+  class DevolucionRequest {
+    + reciboId : String
+    + sku : String
+    + motivo : String
+    + resultado : ResultadoDevolucion
+  }
+  class DevolucionResponse {
+    + id : String
+    + sku : String
+    + montoReembolsado : double
+  }
+  class ClienteRequest {
+    + nombre : String
+    + documento : String
+    + contacto : String
+    + canal : Canal
+  }
+  class ClienteResponse {
+    + id : String
+    + nombre : String
+    + documento : String
+  }
 }
 
-class "Capa SERVICE  (interface y Impl)" as SVC <<Service>> {
-  ObraService  y  ObraServiceImpl
-  RecepcionService  y  RecepcionServiceImpl
-  InventarioService  y  InventarioServiceImpl
-  VentaService  y  VentaServiceImpl
-  DevolucionService  y  DevolucionServiceImpl
-  ClienteService  y  ClienteServiceImpl
+' =================================================================
+' CAPA SERVICE
+' =================================================================
+package "service  <<@Service>>" #EEF7FB {
+  interface ObraService <<interface>> {
+    + crear(req : ObraRequest) : ObraResponse
+    + actualizar(id : String, req : ObraRequest) : ObraResponse
+    + consultar(id : String) : ObraResponse
+    + listar() : List<ObraResponse>
+  }
+  interface RecepcionService <<interface>> {
+    + recibir(req : RecepcionRequest) : RecepcionResponse
+    + consultar(id : String) : RecepcionResponse
+    + listar() : List<RecepcionResponse>
+  }
+  interface InventarioService <<interface>> {
+    + exhibir(sku : String) : Ejemplar
+    + reservar(sku : String, clienteId : String) : Ejemplar
+    + cancelarReserva(sku : String) : Ejemplar
+    + marcarDefectuoso(sku : String) : Ejemplar
+    + reparar(sku : String) : Ejemplar
+    + darDeBaja(sku : String, usuarioId : String) : Ejemplar
+    + disponibilidad(obraId : String) : long
+  }
+  interface VentaService <<interface>> {
+    + vender(req : VentaRequest) : ReciboResponse
+    + consultar(id : String) : ReciboResponse
+    + listar() : List<ReciboResponse>
+  }
+  interface DevolucionService <<interface>> {
+    + registrar(req : DevolucionRequest) : DevolucionResponse
+    + listar() : List<DevolucionResponse>
+  }
+  interface ClienteService <<interface>> {
+    + crear(req : ClienteRequest) : ClienteResponse
+    + actualizar(id : String, req : ClienteRequest) : ClienteResponse
+    + consultar(id : String) : ClienteResponse
+    + listar() : List<ClienteResponse>
+    + eliminar(id : String) : void
+  }
+  class ObraServiceImpl
+  class RecepcionServiceImpl
+  class InventarioServiceImpl
+  class VentaServiceImpl
+  class DevolucionServiceImpl
+  class ClienteServiceImpl
 }
 
-class "Capa REPOSITORY  (extends MongoRepository)" as REPO <<Repository>> {
-  ObraRepository
-  EjemplarRepository   findBySku, countByObraIdAndEstado
-  RecepcionRepository
-  ReciboRepository
-  DevolucionRepository
-  ClienteRepository
-  UsuarioRepository
+' =================================================================
+' CAPA REPOSITORY
+' =================================================================
+package "repository  <<@Repository>>" #FBF3EE {
+  interface "MongoRepository<T,ID>" as MongoRepository <<Spring Data>> {
+    + save(entity : T) : T
+    + findById(id : ID) : Optional<T>
+    + findAll() : List<T>
+    + deleteById(id : ID) : void
+  }
+  interface ObraRepository <<interface>> {
+    + findByIsbn(isbn : String) : Optional<Obra>
+  }
+  interface EjemplarRepository <<interface>> {
+    + findBySku(sku : String) : Optional<Ejemplar>
+    + countByObraIdAndEstado(obraId : String, estado : EstadoEjemplar) : long
+    + findByObraId(obraId : String) : List<Ejemplar>
+  }
+  interface RecepcionRepository <<interface>>
+  interface ReciboRepository <<interface>>
+  interface DevolucionRepository <<interface>>
+  interface ClienteRepository <<interface>>
+  interface UsuarioRepository <<interface>>
 }
 
-class "Capa MODEL  (dominio)" as MODEL <<Document>> {
-  Obra
-  Ejemplar   con maquina de estados
-  Recepcion
-  Recibo  y  LineaRecibo
-  Devolucion
-  Cliente
-  Usuario abstracta con Administrador y Empleado
-  enums EstadoEjemplar, Condicion, Demografia
-  enums Rol, Canal, ResultadoDevolucion
+' =================================================================
+' CAPA MODEL  (Diagrama de Clases del dominio)
+' =================================================================
+package "model  <<@Document>>" #EAF6EA {
+
+  enum Demografia <<enumeration>> {
+    SHONEN
+    SEINEN
+    SHOJO
+    JOSEI
+    KODOMO
+  }
+  enum Condicion <<enumeration>> {
+    NUEVO
+    USADO
+  }
+  enum EstadoEjemplar <<enumeration>> {
+    EN_BODEGA
+    EN_EXHIBICION
+    RESERVADO_CLIENTE
+    VENDIDO
+    DEFECTUOSO
+    BAJA
+    --
+    + puedeTransicionarA(destino : EstadoEjemplar) : boolean
+  }
+  enum Canal <<enumeration>> {
+    ONLINE
+    LOCAL
+  }
+  enum Rol <<enumeration>> {
+    ADMINISTRADOR
+    EMPLEADO
+  }
+  enum ResultadoDevolucion <<enumeration>> {
+    DEFECTUOSO
+    REINTEGRO_EXHIBICION
+  }
+
+  class Obra {
+    - id : String
+    - titulo : String
+    - autorMangaka : String
+    - editorial : String
+    - demografia : Demografia
+    - isbn : String
+    - precioListaNuevo : double = 0.0
+    - precioListaUsado : double = 0.0
+    --
+    + Obra()
+    + Obra(titulo : String, autorMangaka : String, editorial : String, demografia : Demografia, isbn : String, precioListaNuevo : double, precioListaUsado : double)
+    + getId() : String
+    + setId(id : String) : void
+    + getTitulo() : String
+    + setTitulo(titulo : String) : void
+    + getAutorMangaka() : String
+    + setAutorMangaka(autorMangaka : String) : void
+    + getEditorial() : String
+    + setEditorial(editorial : String) : void
+    + getDemografia() : Demografia
+    + setDemografia(demografia : Demografia) : void
+    + getIsbn() : String
+    + setIsbn(isbn : String) : void
+    + getPrecioListaNuevo() : double
+    + setPrecioListaNuevo(v : double) : void
+    + getPrecioListaUsado() : double
+    + setPrecioListaUsado(v : double) : void
+    + precioSegun(condicion : Condicion) : double
+    + toString() : String
+  }
+
+  class Ejemplar {
+    - id : String
+    - sku : String
+    - obraId : String
+    - loteId : String
+    - condicion : Condicion
+    - estado : EstadoEjemplar = EN_BODEGA
+    - clienteReservaId : String = null
+    --
+    + Ejemplar()
+    + Ejemplar(sku : String, obraId : String, loteId : String, condicion : Condicion)
+    + getId() : String
+    + setId(id : String) : void
+    + getSku() : String
+    + setSku(sku : String) : void
+    + getObraId() : String
+    + setObraId(obraId : String) : void
+    + getLoteId() : String
+    + setLoteId(loteId : String) : void
+    + getCondicion() : Condicion
+    + setCondicion(condicion : Condicion) : void
+    + getEstado() : EstadoEjemplar
+    + getClienteReservaId() : String
+    .. comportamiento (encapsulado) ..
+    + exhibir() : void
+    + reservar(clienteId : String) : void
+    + cancelarReserva() : void
+    + procesarVenta(clienteId : String) : void
+    + marcarDefectuoso() : void
+    + reparar() : void
+    + darDeBaja() : void
+    + reintegrarPorDevolucion(resultado : ResultadoDevolucion) : void
+    + estaDisponible() : boolean
+    - aplicarTransicion(destino : EstadoEjemplar) : void
+    + toString() : String
+  }
+
+  class Recepcion {
+    - id : String
+    - proveedor : String
+    - fechaRecepcion : LocalDate
+    - referenciaCaja : String
+    - obraId : String
+    - cantidad : int = 0
+    - usuarioId : String
+    --
+    + Recepcion()
+    + Recepcion(proveedor : String, fechaRecepcion : LocalDate, referenciaCaja : String, obraId : String, cantidad : int, usuarioId : String)
+    + getId() : String
+    + setId(id : String) : void
+    + getProveedor() : String
+    + setProveedor(p : String) : void
+    + getFechaRecepcion() : LocalDate
+    + setFechaRecepcion(f : LocalDate) : void
+    + getReferenciaCaja() : String
+    + setReferenciaCaja(r : String) : void
+    + getObraId() : String
+    + setObraId(o : String) : void
+    + getCantidad() : int
+    + setCantidad(c : int) : void
+    + getUsuarioId() : String
+    + setUsuarioId(u : String) : void
+    + toString() : String
+  }
+
+  class Recibo {
+    - id : String
+    - fecha : LocalDateTime
+    - clienteId : String
+    - usuarioId : String
+    - lineas : List<LineaRecibo>
+    - subtotal : double = 0.0
+    - iva : double = 0.0
+    - total : double = 0.0
+    --
+    # Recibo()
+    + Recibo(clienteId : String, usuarioId : String, fecha : LocalDateTime, lineas : List<LineaRecibo>)
+    + getId() : String
+    + getFecha() : LocalDateTime
+    + getClienteId() : String
+    + getUsuarioId() : String
+    + getLineas() : List<LineaRecibo>
+    + getSubtotal() : double
+    + getIva() : double
+    + getTotal() : double
+    - calcularSubtotal(lineas : List<LineaRecibo>) : double
+    - calcularIva(subtotal : double) : double
+    + toString() : String
+  }
+
+  class LineaRecibo {
+    - sku : String
+    - obraId : String
+    - precioCobrado : double = 0.0
+    - condicion : Condicion
+    --
+    + LineaRecibo(sku : String, obraId : String, precioCobrado : double, condicion : Condicion)
+    + getSku() : String
+    + getObraId() : String
+    + getPrecioCobrado() : double
+    + getCondicion() : Condicion
+    + toString() : String
+  }
+
+  class Devolucion {
+    - id : String
+    - reciboId : String
+    - sku : String
+    - motivo : String
+    - fecha : LocalDateTime
+    - usuarioId : String
+    - resultado : ResultadoDevolucion
+    - montoReembolsado : double = 0.0
+    --
+    + Devolucion()
+    + Devolucion(reciboId : String, sku : String, motivo : String, fecha : LocalDateTime, usuarioId : String, resultado : ResultadoDevolucion, montoReembolsado : double)
+    + getId() : String
+    + setId(id : String) : void
+    + getReciboId() : String
+    + setReciboId(r : String) : void
+    + getSku() : String
+    + setSku(s : String) : void
+    + getMotivo() : String
+    + setMotivo(m : String) : void
+    + getFecha() : LocalDateTime
+    + setFecha(f : LocalDateTime) : void
+    + getUsuarioId() : String
+    + setUsuarioId(u : String) : void
+    + getResultado() : ResultadoDevolucion
+    + setResultado(r : ResultadoDevolucion) : void
+    + getMontoReembolsado() : double
+    + setMontoReembolsado(v : double) : void
+    + toString() : String
+  }
+
+  class Cliente {
+    - id : String
+    - nombre : String
+    - documento : String
+    - contacto : String
+    - canal : Canal
+    --
+    + Cliente()
+    + Cliente(nombre : String, documento : String, contacto : String, canal : Canal)
+    + getId() : String
+    + setId(id : String) : void
+    + getNombre() : String
+    + setNombre(n : String) : void
+    + getDocumento() : String
+    + setDocumento(d : String) : void
+    + getContacto() : String
+    + setContacto(c : String) : void
+    + getCanal() : Canal
+    + setCanal(c : Canal) : void
+    + toString() : String
+  }
+
+  abstract class Usuario {
+    # id : String
+    # username : String
+    # nombre : String
+    # rol : Rol
+    --
+    + Usuario()
+    + Usuario(username : String, nombre : String, rol : Rol)
+    + getId() : String
+    + setId(id : String) : void
+    + getUsername() : String
+    + setUsername(u : String) : void
+    + getNombre() : String
+    + setNombre(n : String) : void
+    + getRol() : Rol
+    + setRol(r : Rol) : void
+    + {abstract} puedeAnularVenta() : boolean
+    + {abstract} puedeDarDeBaja() : boolean
+    + toString() : String
+  }
+  class Administrador extends Usuario {
+    + Administrador()
+    + Administrador(username : String, nombre : String)
+    + puedeAnularVenta() : boolean
+    + puedeDarDeBaja() : boolean
+    + toString() : String
+  }
+  class Empleado extends Usuario {
+    + Empleado()
+    + Empleado(username : String, nombre : String)
+    + puedeAnularVenta() : boolean
+    + puedeDarDeBaja() : boolean
+    + toString() : String
+  }
+
+  ' relaciones del dominio
+  Ejemplar "0..*" --> "1" Obra : pertenece a >
+  Recepcion "0..*" --> "1" Obra : reabastece >
+  Ejemplar "1..*" --> "1" Recepcion : recibido en >
+  Ejemplar "0..*" --> "0..1" Cliente : reservado por >
+  Recibo "1" *-- "1..*" LineaRecibo : contiene >
+  Recibo "0..*" --> "1" Cliente : emitido a >
+  Devolucion "0..*" --> "1" Recibo : anula linea de >
 }
 
-class "MongoDB Atlas" as DB <<database>>
+' =================================================================
+' DEPENDENCIAS ENTRE CAPAS
+' =================================================================
+ObraController ..> ObraService
+RecepcionController ..> RecepcionService
+EjemplarController ..> InventarioService
+VentaController ..> VentaService
+DevolucionController ..> DevolucionService
+ClienteController ..> ClienteService
 
-CTRL --> SVC : invoca
-CTRL ..> DTO : recibe y responde
-SVC ..> DTO : mapea
-SVC --> REPO : usa
-SVC ..> MODEL : opera entidades
-REPO --> MODEL : persiste
-REPO --> DB : Spring Data MongoDB
+ObraServiceImpl ..|> ObraService
+RecepcionServiceImpl ..|> RecepcionService
+InventarioServiceImpl ..|> InventarioService
+VentaServiceImpl ..|> VentaService
+DevolucionServiceImpl ..|> DevolucionService
+ClienteServiceImpl ..|> ClienteService
 
-note right of CTRL
-  Flujo de una peticion:
-  Controller -> Service (interface)
-  -> ServiceImpl -> Repository -> MongoDB.
-  Las respuestas vuelven mapeadas a DTO.
-  Detalle de atributos, metodos y
-  relaciones: ver Diagrama de Clases.
-end note
+InventarioServiceImpl ..> EjemplarRepository
+VentaServiceImpl ..> ReciboRepository
+ObraServiceImpl ..> ObraRepository
+
+ObraRepository --|> MongoRepository
+EjemplarRepository --|> MongoRepository
+ReciboRepository --|> MongoRepository
+
+EjemplarRepository ..> Ejemplar
+ObraRepository ..> Obra
+ReciboRepository ..> Recibo
+
+' backbone oculto para apilar las capas verticalmente
+ObraController -[hidden]-> ObraRequest
+ObraRequest -[hidden]-> ObraService
+ObraServiceImpl -[hidden]-> MongoRepository
+MongoRepository -[hidden]-> Obra
+EjemplarController -[hidden]-> Ejemplar
+ClienteController -[hidden]-> Cliente
 
 @enduml

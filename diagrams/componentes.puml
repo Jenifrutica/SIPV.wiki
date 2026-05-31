@@ -2,10 +2,16 @@
 title Vista Funcional - Diagrama de Componentes (UML2) - SIPV
 skinparam componentStyle uml2
 skinparam linetype ortho
-skinparam dpi 150
 skinparam shadowing false
+skinparam dpi 150
+skinparam nodesep 25
+skinparam ranksep 90
 skinparam component {
   BackgroundColor #FDF6E3
+  BorderColor #586E75
+}
+skinparam interface {
+  BackgroundColor #FFFFFF
   BorderColor #586E75
 }
 left to right direction
@@ -14,77 +20,63 @@ actor "Empleado" as EMP
 actor "Administrador" as ADM
 actor "Cliente Web" as CLI
 
-' ---- Interfaz publica (lollipop provista por la API) ----
-() "REST / JSON\n(HTTP)" as IRest
+() "REST / JSON" as IRest
+[Capa Web\n(API REST)] as API
 
-package "Backend SIPV (Spring Boot)" {
-
-  [Capa Web\n(API REST)] as API
-
-  [Gestion de Catalogo] as CAT
-  [Recepcion (Bodega)] as REC
-  [Inventario y Estados] as INV
-  [Punto de Venta] as POS
-  [Devoluciones] as DEV
-  [Gestion de Clientes] as CLIM
-  [Seguridad y Roles] as SEC
-  [Capa de Persistencia\n(Repositorios)] as PERS
-
-  ' Interfaces provistas por cada modulo (lollipop)
-  () "ICatalogo" as ICat
-  () "IRecepcion" as IRec
-  () "IInventario" as IInv
-  () "IVenta" as IVen
-  () "IDevolucion" as IDev
-  () "ICliente" as ICliS
-  () "IAutorizacion" as IAuth
-  () "IPersistencia" as IPers
-
-  CAT  -- ICat
-  REC  -- IRec
-  INV  -- IInv
-  POS  -- IVen
-  DEV  -- IDev
-  CLIM -- ICliS
-  SEC  -- IAuth
-  PERS -- IPers
-
-  ' La API consume (socket) cada servicio
-  API --( ICat
-  API --( IRec
-  API --( IInv
-  API --( IVen
-  API --( IDev
-  API --( ICliS
-
-  ' Modulos de negocio requieren persistencia (socket)
-  CAT  --( IPers
-  REC  --( IPers
-  INV  --( IPers
-  POS  --( IPers
-  DEV  --( IPers
-  CLIM --( IPers
-
-  ' Reglas de negocio que cruzan modulos (socket)
-  REC --( ICat  : valida Obra
-  POS --( IInv  : transicion Ejemplar
-  POS --( IAuth : valida rol
-  DEV --( IInv  : reintegra Ejemplar
-  INV --( IAuth : valida rol (baja)
-}
-
-' ---- API expone la interfaz REST (lollipop) ----
-API -- IRest
-
-' ---- Actores consumen REST (socket) ----
 EMP --( IRest
 ADM --( IRest
 CLI --( IRest
+API -- IRest
 
-' ---- Base de datos externa ----
+' ---- Interfaces de servicio que la API consume ----
+() "ICatalogo"     as ICat
+() "IRecepcion"    as IRec
+() "IInventario"   as IInv
+() "IVenta"        as IVen
+() "IDevolucion"   as IDev
+() "ICliente"      as ICliS
+() "IAutorizacion" as IAuth
+
+API --( ICat
+API --( IRec
+API --( IInv
+API --( IVen
+API --( IDev
+API --( ICliS
+API --( IAuth
+
+' ---- Modulos de negocio (cada uno provee su interfaz) ----
+[Gestion de Catalogo]  as CAT
+[Recepcion (Bodega)]   as REC
+[Inventario y Estados] as INV
+[Punto de Venta]       as POS
+[Devoluciones]         as DEV
+[Gestion de Clientes]  as CLIM
+[Seguridad y Roles]    as SEC
+
+CAT  -- ICat
+REC  -- IRec
+INV  -- IInv
+POS  -- IVen
+DEV  -- IDev
+CLIM -- ICliS
+SEC  -- IAuth
+
+' ---- Persistencia (los modulos de datos la consumen) ----
+() "IPersistencia" as IPers
+[Capa de Persistencia\n(Repositorios)] as PERS
+PERS -- IPers
+CAT  --( IPers
+REC  --( IPers
+INV  --( IPers
+POS  --( IPers
+DEV  --( IPers
+CLIM --( IPers
+
+' ---- Base de datos ----
+() "Mongo Wire" as IMongo
 database "MongoDB Atlas\n(Replica Set)" as DB
-() "Mongo Wire\nProtocol" as IMongo
 DB -- IMongo
-PERS --( IMongo : driver MongoDB
+PERS --( IMongo
 
 @enduml

@@ -3,6 +3,8 @@ title Vista de Despliegue (Produccion propuesta) - SIPV
 skinparam dpi 140
 skinparam shadowing false
 skinparam linetype ortho
+skinparam ranksep 95
+skinparam nodesep 45
 skinparam node {
   BackgroundColor #FDF6E3
   BorderColor #586E75

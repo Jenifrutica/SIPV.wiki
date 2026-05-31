@@ -4,6 +4,8 @@ skinparam classAttributeIconSize 0
 skinparam linetype ortho
 skinparam dpi 150
 skinparam shadowing false
+skinparam nodesep 25
+skinparam ranksep 70
 skinparam class {
   BackgroundColor #FDF6E3
   BorderColor #586E75
@@ -12,6 +14,7 @@ skinparam class {
 hide empty members
 
 ' ===================== ENUMERACIONES =====================
+package "enumeraciones" <<Folder>> {
 enum Demografia <<enumeration>> {
   SHONEN
   SEINEN
@@ -53,6 +56,7 @@ enum Rol <<enumeration>> {
 enum ResultadoDevolucion <<enumeration>> {
   DEFECTUOSO
   REINTEGRO_EXHIBICION
+}
 }
 
 ' ===================== CATALOGO =====================
@@ -311,12 +315,11 @@ Devolucion "0..*" --> "1" Recibo : anula linea de >
 Devolucion "1" ..> "1" Ejemplar : reintegra >
 LineaRecibo "1" ..> "1" Obra : referencia >
 
-Obra "1" --> "1" Demografia : >
-Ejemplar "1" --> "1" Condicion : >
-Ejemplar "1" --> "1" EstadoEjemplar : estado >
-LineaRecibo "1" --> "1" Condicion : >
-Cliente "1" --> "1" Canal : >
-Usuario "1" --> "1" Rol : >
-Devolucion "1" --> "1" ResultadoDevolucion : >
+note as N_ENUM
+  Los tipos enum (Demografia, Condicion,
+  EstadoEjemplar, Canal, Rol,
+  ResultadoDevolucion) se usan como
+  tipo de atributo en las entidades.
+end note
 
 @enduml
