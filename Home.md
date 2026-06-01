@@ -21,9 +21,11 @@ Es un proyecto final académico: una API REST hecha con Java y Spring Boot, pers
 
 ## Módulos
 
-- **Autenticación:** usuarios, login y roles (Administrador o Empleado).
-- **Inventario:** catálogo, recepción de mercancía, estados del ejemplar y disponibilidad.
-- **Ventas:** ventas, devoluciones y anulación de recibos.
+Tres módulos de arquitectura (diagrama de componentes), desglosados en siete módulos funcionales:
+
+- **Autenticación:** autenticación y usuarios (login, roles Administrador o Empleado).
+- **Inventario:** catálogo (obras), recepción de mercancía y ciclo de vida del ejemplar (estados y disponibilidad).
+- **Ventas:** punto de venta, devoluciones y gestión de clientes.
 
 ## Stack tecnológico
 
