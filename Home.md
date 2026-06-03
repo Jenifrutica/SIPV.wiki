@@ -6,9 +6,9 @@
 ![Swagger](https://img.shields.io/badge/Swagger-85EA2D?style=for-the-badge&logo=swagger&logoColor=black)
 ![Maven](https://img.shields.io/badge/Apache%20Maven-C71A36?style=for-the-badge&logo=apachemaven&logoColor=white)
 
-Backend para una tienda especializada en cómics y mangas. El sistema automatiza el control del catálogo de obras, la recepción de mercancía física, el ciclo de vida de cada ejemplar en tienda, la facturación y devoluciones, y la seguridad por roles de usuario.
+El presente repositorio consiste en un backend para una tienda especializada en cómics y mangas. El sistema automatiza el control del catálogo de obras, la recepción de mercancía física, el ciclo de vida de cada ejemplar en tienda, la facturación y devoluciones, y la seguridad por roles de usuario.
 
-Es un proyecto final académico: una API REST hecha con Java y Spring Boot, persistencia en MongoDB y documentación con Swagger. Se prioriza la programación orientada a objetos para modelar el dominio y sus reglas, con arquitectura limpia por capas.
+Es un proyecto final académico a cargo de Jenifer Daniela Urbano Córdoba, los requisitos básicos a tener en cuenta son: una API REST hecha con Java y Spring Boot, persistencia en MongoDB y, de manera opcional, se implementa documentación con Swagger. Se prioriza la programación orientada a objetos para modelar el dominio y sus reglas, con arquitectura limpia por capas.
 
 ## Índice de la wiki
 
